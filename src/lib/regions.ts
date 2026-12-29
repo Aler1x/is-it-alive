@@ -12,10 +12,6 @@ import {
 import { overallDescription } from "@/lib/snapshot-text";
 import { buildPageHistoryFromComponents } from "@/lib/uptime-chart";
 
-export function isCloudProvider(provider: SiteProvider): boolean {
-  return provider === "aws";
-}
-
 export function regionKeysMatch(a: string, b: string): boolean {
   return normalizeRegionLookupKey(a) === normalizeRegionLookupKey(b);
 }
