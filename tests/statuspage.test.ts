@@ -210,10 +210,18 @@ describe("statuspageAdapter", () => {
                   status: "operational",
                   group: true,
                 },
+                {
+                  id: "oceania",
+                  name: "Oceania",
+                  status: "operational",
+                  group: true,
+                },
                 component("cdn", "services"),
                 component("lisbon", "europe"),
+                component("madrid", "europe", "under_maintenance"),
                 component("prishtina", "europe", "major_outage"),
                 component("tokyo", "asia"),
+                component("sydney", "oceania", "under_maintenance"),
               ],
               incidents: [],
             });
@@ -247,10 +255,11 @@ describe("statuspageAdapter", () => {
       {
         name: "Europe",
         group: "Regions",
-        // One of two data centers down is not a majority.
+        // Only one of three is down: maintenance does not count.
         status: "degraded_performance",
         members: [
           { name: "prishtina", status: "major_outage" },
+          { name: "madrid", status: "under_maintenance" },
           { name: "lisbon", status: "operational" },
         ],
       },
@@ -259,6 +268,12 @@ describe("statuspageAdapter", () => {
         group: "Regions",
         status: "operational",
         members: [{ name: "tokyo", status: "operational" }],
+      },
+      {
+        name: "Oceania",
+        group: "Regions",
+        status: "under_maintenance",
+        members: [{ name: "sydney", status: "under_maintenance" }],
       },
     ]);
   });

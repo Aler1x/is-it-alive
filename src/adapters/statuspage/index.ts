@@ -86,12 +86,22 @@ const COMPONENT_STATUS_SEVERITY: Partial<Record<string, number>> = {
   major_outage: 4,
 } satisfies Record<ComponentStatusValue, number>;
 
-/** Single locations go down routinely, so only a majority makes an outage. */
-function regionStatus(affected: number, total: number): ComponentStatusValue {
-  if (affected === 0) {
-    return "operational";
+/**
+ * Single locations go down routinely, so only a majority makes an outage.
+ * Maintenance is planned and does not count as down.
+ */
+function regionStatus(
+  members: StatuspageSummary["components"],
+): ComponentStatusValue {
+  const affected = members.filter((c) => c.status !== "operational");
+  const down = affected.filter((c) => c.status !== "under_maintenance");
+
+  if (down.length > 0) {
+    return down.length * 2 > members.length
+      ? "major_outage"
+      : "degraded_performance";
   }
-  return affected * 2 > total ? "major_outage" : "degraded_performance";
+  return affected.length > 0 ? "under_maintenance" : "operational";
 }
 
 /** Component id → name of the group it belongs to. */
@@ -291,24 +301,20 @@ export const statuspageAdapter: StatusAdapter = {
       };
     });
 
-    const regionComponents = [...locations].map(([region, members]) => {
-      const affected = members.filter((c) => c.status !== "operational");
-
-      return {
-        id: `region:${region}`,
-        name: region,
-        status: regionStatus(affected.length, members.length),
-        members: members
-          .map(({ name, status }) => ({ name, status }))
-          .sort(
-            (a, b) =>
-              (COMPONENT_STATUS_SEVERITY[b.status] ?? 0) -
-              (COMPONENT_STATUS_SEVERITY[a.status] ?? 0),
-          ),
-        group: "Regions",
-        historyDays: historyFor(members.map((c) => c.id)),
-      };
-    });
+    const regionComponents = [...locations].map(([region, members]) => ({
+      id: `region:${region}`,
+      name: region,
+      status: regionStatus(members),
+      members: members
+        .map(({ name, status }) => ({ name, status }))
+        .sort(
+          (a, b) =>
+            (COMPONENT_STATUS_SEVERITY[b.status] ?? 0) -
+            (COMPONENT_STATUS_SEVERITY[a.status] ?? 0),
+        ),
+      group: "Regions",
+      historyDays: historyFor(members.map((c) => c.id)),
+    }));
 
     const components = [...serviceComponents, ...regionComponents];
     const pageHistoryDays = buildPageHistoryFromComponents(components);
