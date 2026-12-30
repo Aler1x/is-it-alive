@@ -1,7 +1,12 @@
 # Is It Alive? Changelog
 
-## [Railway and Cloudflare Regions] - {PR_MERGE_DATE}
+## [Apple, PlayStation, Midjourney, Google Workspace, and Regions] - {PR_MERGE_DATE}
 
+- Add the Apple System Status page (apple.com/support/systemstatus)
+- Add PlayStation Network status (status.playstation.com), for the country in the URL
+- Add Midjourney status (status.midjourney.com)
+- Add the Google Workspace (google.com/appsstatus/dashboard) and Google Search (status.search.google.com) dashboards
+- Fix incident.io component names that showed as raw IDs, and list the components by status page group
 - Show Cloudflare data centers as one row per continent, with the affected locations and 90-day history
 - Filter Railway incidents and components by monitored regions
 - List components by status page group for Statuspage and Railway sites
