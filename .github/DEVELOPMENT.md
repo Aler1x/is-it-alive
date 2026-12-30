@@ -49,7 +49,7 @@ tests/                   # one file for each adapter or helper
 3. Write the `StatusAdapter` (`detect` and `fetchSnapshot`) in `src/adapters/{provider}/index.ts`.
 4. Add the adapter to `adapters` and `DETECTION_ORDER` in `src/adapters/index.ts`.
 5. Add the provider to the `switch` in `src/lib/region-catalog.ts`.
-6. Add a test, and add the provider to [SUPPORTED-PAGES.md](SUPPORTED-PAGES.md).
+6. Add a test, and add the provider to [SUPPORTED-PAGES.md](../SUPPORTED-PAGES.md).
 
 Each adapter returns the same `StatusSnapshot` shape, so the UI does not depend on the provider.
 
