@@ -8,7 +8,7 @@ import type {
 } from "@/types";
 import { normalizeSiteUrl } from "@/lib/url";
 import { worstIndicator } from "@/lib/indicator";
-import { regionsOfGroups } from "@/lib/region-catalog";
+import { regionsOfComponents } from "@/lib/region-catalog";
 import { overallDescription } from "@/lib/snapshot-text";
 import {
   averageComponentUptime,
@@ -94,7 +94,9 @@ function flattenComponents(
         return entry.data.components.map((component) => ({
           ...component,
           group: entry.data.name,
-          regions: regionsOfGroups("railway", [entry.data.name]),
+          regions: regionsOfComponents("railway", [
+            { name: component.name, groupName: entry.data.name },
+          ]),
         }));
     }
   });
@@ -145,10 +147,7 @@ function mapActiveIncidents(incidents: RailwayIncident[]): StatusIncident[] {
       createdAt: update.createdAt,
     })),
     affectedComponentIds: incident.components?.map((c) => c.id),
-    regions: regionsOfGroups(
-      "railway",
-      incident.components?.map((c) => c.groupName) ?? [],
-    ),
+    regions: regionsOfComponents("railway", incident.components ?? []),
   }));
 }
 

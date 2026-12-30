@@ -37,7 +37,7 @@ const AWS_REGIONS = [
   "us-west-2",
 ] as const;
 
-/** Railway status page group names for its deployment regions. */
+/** Railway status page names for its deployment regions. */
 const RAILWAY_REGIONS = [
   "US East (Virginia, USA)",
   "US West (California, USA)",
@@ -124,15 +124,18 @@ export function resolveCatalogRegions(
 }
 
 /**
- * Regions of the status page groups an item belongs to. Empty when any group
- * is not a region, so region filters treat the item as global and keep it.
+ * Regions of status page components, from the component name or its group name.
+ * Empty when any component has no region, so region filters treat the item as
+ * global and keep it.
  */
-export function regionsOfGroups(
+export function regionsOfComponents(
   provider: CloudProvider,
-  groups: Array<string | null | undefined>,
+  components: Array<{ name: string; groupName?: string | null }>,
 ): string[] {
-  const regions = groups.map((group) =>
-    group ? catalogRegionFromKey(provider, group) : undefined,
+  const regions = components.map(
+    ({ name, groupName }) =>
+      catalogRegionFromKey(provider, name) ??
+      (groupName ? catalogRegionFromKey(provider, groupName) : undefined),
   );
 
   return regions.every((region): region is string => region !== undefined)

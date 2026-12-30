@@ -148,6 +148,61 @@ describe("railwayAdapter", () => {
     expect(snapshot.indicator).toBe("critical");
   });
 
+  it("filters by region when each service group lists the regions", async () => {
+    const usEast = {
+      ...component("compute-us-east", "US East (Virginia, USA)", "major"),
+      uptimePercentage: "90.00%",
+    };
+    const euWest = component(
+      "compute-eu-west",
+      "EU West (Amsterdam, Netherlands)",
+      "operational",
+    );
+    const [incident] = STATUS.activeIncidents;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          ...STATUS,
+          entries: [
+            {
+              type: "group",
+              data: {
+                id: "compute",
+                name: "Compute",
+                components: [usEast, euWest],
+              },
+            },
+          ],
+          activeIncidents: [
+            {
+              ...incident,
+              components: [
+                {
+                  id: usEast.id,
+                  name: usEast.name,
+                  groupName: "Compute",
+                  impact: "MAJOR_OUTAGE",
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    );
+
+    const snapshot = await fetchSnapshot({
+      url: "https://status.railway.com",
+      provider: "railway",
+      monitoredRegions: ["EU West (Amsterdam, Netherlands)"],
+    });
+
+    expect(snapshot.components.map((c) => c.id)).toEqual(["compute-eu-west"]);
+    expect(snapshot.incidents).toEqual([]);
+    expect(snapshot.indicator).toBe("none");
+    expect(snapshot.uptimePercent).toBe(100);
+  });
+
   it("hides an incident that only affects unmonitored regions", async () => {
     const [incident] = STATUS.activeIncidents;
     vi.stubGlobal(
