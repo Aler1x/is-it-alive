@@ -73,6 +73,9 @@ export function cloudProviderFromSiteProvider(
     case "firehydrant":
     case "rootly":
     case "datadog":
+    case "apple":
+    case "playstation":
+    case "midjourney":
       return null;
   }
 }
